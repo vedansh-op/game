@@ -63,27 +63,17 @@ function usePhoto(filename: string) {
 function Frame({ memory, discovered, onDiscover, onOpen }: {
   memory: Memory; discovered: boolean; onDiscover: () => void; onOpen: () => void;
 }) {
-  const group = useRef<THREE.Group>(null);
-  const target = useRef(0);
-  const [flipped, setFlipped] = useState(false);
   const front = useMemo(() => pixelTexture(memory.id), [memory.id]);
   const photo = usePhoto(memory.photo);
 
-  useFrame((_, delta) => {
-    if (group.current) group.current.rotation.y = THREE.MathUtils.damp(group.current.rotation.y, target.current, 8, delta);
-  });
-
   const flip = (e: ThreeEvent<MouseEvent>) => {
     e.stopPropagation();
-    const next = !flipped;
-    setFlipped(next);
-    target.current = next ? Math.PI : 0;
-    if (next && !discovered) onDiscover();
-    if (next) onOpen();
+    if (!discovered) onDiscover();
+    onOpen();
   };
 
   return (
-    <group ref={group} position={memory.position}>
+    <group position={memory.position}>
       <mesh position={[0,0,-0.06]} castShadow>
         <boxGeometry args={[1.08,1.35,0.12]} />
         <meshStandardMaterial color="#956d4e" roughness={0.75} />
@@ -264,8 +254,12 @@ export default function App() {
   const count=found.length;
   useEffect(()=>{
     const value = JSON.stringify(found);
-    localStorage.setItem("portuguese_indian_villa_memory_state", value);
-    localStorage.setItem("olw-progress", value);
+    try {
+      localStorage.setItem("portuguese_indian_villa_memory_state", value);
+      localStorage.setItem("olw-progress", value);
+    } catch {
+      setToast("Progress is available for this session, but this browser blocked local saving. Keep this tab open. ❤️");
+    }
   },[found]);
   const discover=useCallback((id:number)=>setFound(old=>old.includes(id)?old:[...old,id]),[]);
   const door=()=>{if(count<5){setToast(`Find ${5-count} more memories to unlock the bedroom. ❤️`);return;}setBedroomOpen(true);setToast("The bedroom is open. Your little secret is waiting upstairs. ❤️");};
