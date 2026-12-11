@@ -243,7 +243,13 @@ function Player({ upstairs, move }: { upstairs:boolean; move:{x:number;y:number}
 }
 
 export default function App() {
-  const [found,setFound]=useState<number[]>(()=>{try{return JSON.parse(localStorage.getItem("olw-progress")||"[]").filter((n:number)=>n>=1&&n<=10)}catch{return[]}});
+  const [found,setFound]=useState<number[]>(()=>{
+    try {
+      const parsed: unknown = JSON.parse(localStorage.getItem("portuguese_indian_villa_memory_state") || localStorage.getItem("olw-progress") || "[]");
+      if (!Array.isArray(parsed)) return [];
+      return [...new Set(parsed.filter((id): id is number => Number.isInteger(id) && id >= 1 && id <= 10))];
+    } catch { return []; }
+  });
   const [upstairs,setUpstairs]=useState(false);
   const [bedroomOpen,setBedroomOpen]=useState(false);
   const [pillowDone,setPillowDone]=useState(false);
@@ -256,10 +262,27 @@ export default function App() {
   const [move,setMove]=useState({x:0,y:0});
   const audio=useRef<HTMLAudioElement>(null);
   const count=found.length;
-  useEffect(()=>{localStorage.setItem("olw-progress",JSON.stringify(found));},[found]);
+  useEffect(()=>{
+    const value = JSON.stringify(found);
+    localStorage.setItem("portuguese_indian_villa_memory_state", value);
+    localStorage.setItem("olw-progress", value);
+  },[found]);
   const discover=useCallback((id:number)=>setFound(old=>old.includes(id)?old:[...old,id]),[]);
   const door=()=>{if(count<5){setToast(`Find ${5-count} more memories to unlock the bedroom. ❤️`);return;}setBedroomOpen(true);setToast("The bedroom is open. Your little secret is waiting upstairs. ❤️");};
-  const pillow=()=>{if(sleeping||pillowDone)return;setSleeping(true);window.setTimeout(()=>{setSleeping(false);setPillowDone(true);setToast("You found the last hidden memory. ♡");},10000);};
+  const pillow=()=>{
+    if (sleeping || pillowDone) return;
+    if (count < 10) {
+      setToast(`Find all 10 memories before you can rest. ${10-count} still waiting for you. ❤️`);
+      return;
+    }
+    setSleeping(true);
+    window.setTimeout(()=>{
+      setSleeping(false);
+      setPillowDone(true);
+      setPhoneOpen(true);
+      setToast("You found every little memory. This last message is for you. ♡");
+    },10000);
+  };
   const play=async()=>{try{if(!audio.current)throw new Error();audio.current.currentTime=0;await audio.current.play();}catch{setToast("Add your recording to public/assets/audio/final-message.mp3 first.");}};
   return <main className="game">
     <Canvas shadows dpr={[1,1.5]} camera={{position:[0,1.65,3.8],fov:72}} onCreated={({gl})=>{gl.domElement.addEventListener("click",()=>{if(!document.pointerLockElement&&!welcome&&!selected&&!sleeping)gl.domElement.requestPointerLock?.();});}}>
