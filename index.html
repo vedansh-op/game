@@ -18,6 +18,11 @@
 @media(max-width:860px){.page{padding:0 22px}.top{height:64px}.layout{min-height:calc(100svh - 64px);grid-template-columns:1fr;gap:25px;padding:24px 0 38px;align-content:center}.stage{width:min(100%,430px);max-height:52svh;border-radius:18px}.panel{max-width:430px;width:100%;margin:auto;padding:0 4px}.panel h1{font-size:clamp(2rem,8vw,2.8rem);margin:14px 0 9px}.intro{font-size:.98rem;line-height:1.5;margin-bottom:19px}.choose{min-height:54px}.privacy{font-size:.78rem;margin-top:12px}.divider{margin:20px 0 12px}.byline{font-size:1rem}.top small{font-size:.68rem}.empty p{font-size:1.15rem}}
 @media(max-width:420px){.page{padding:0 16px}.layout{gap:20px;padding-top:18px}.stage{max-height:48svh}.panel h1{font-size:2.1rem}.intro{font-size:.92rem}.actions{gap:7px}.action{min-height:45px;padding:0 15px;font-size:.92rem}.again{font-size:.85rem}.result-message{font-size:1.05rem;bottom:calc(112px + env(safe-area-inset-bottom))}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+.result-visual{position:absolute;inset:0;overflow:hidden;touch-action:none;transform:scale(1);transform-origin:50% 50%;will-change:transform}
+.result-visual canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#holdCanvas{opacity:0;pointer-events:none;transition:none}
+.result.holding .hint{opacity:0}
 </style></head>
 <body><div class="ambient" aria-hidden="true"><i></i><i></i><i></i></div>
 <div class="page" id="page"><header class="top"><a class="brand" href="./">by <b>Vedansh</b> <i>♡</i></a><small>A little love, in every language</small></header>
@@ -25,7 +30,7 @@
 <section class="panel"><div class="eyebrow">MADE OF LITTLE LOVE NOTES</div><h1>Turn their photo into <span>“I love you”</span></h1><p class="intro">Thousands of them, in 60 languages, until they become the person you love.</p><label class="primary choose" for="photo">Choose a photo <span>↗</span></label><input class="hide" id="photo" type="file" accept="image/*"><p class="privacy"><b>✦</b> Your photo stays on this device. Nothing is uploaded.</p><div class="divider"></div><p class="byline">A tiny gift from <b>Vedansh</b></p></section></main></div>
 <section class="overlay" id="cropModal" hidden role="dialog" aria-modal="true"><div class="modal"><p class="kicker">MAKE IT YOURS</p><h2>Fill the frame with their face</h2><p class="copy">Zoom in, then drag the photo to frame it just right.</p><div class="crop" id="cropBox"><img id="cropImg" alt="Your photo"></div><label class="zoom">Zoom <input id="zoom" type="range" min="1" max="5" step=".05" value="1"></label><button class="primary full" id="usePhoto">Use this photo <span>♡</span></button><button class="textbtn" id="cancelCrop">Cancel</button></div></section>
 <section class="overlay" id="customModal" hidden role="dialog" aria-modal="true"><div class="modal custom"><p class="kicker">ONE LAST LITTLE TOUCH</p><h2>Make it feel like yours</h2><label class="field" for="ending">Words at the end</label><input class="textinput" id="ending" maxlength="40" value="until it became you"><span class="field colorlabel">The feeling</span><div class="colors"><button class="color active" data-mode="warm" aria-pressed="true"><i class="swatch"></i> Warm ivory</button><button class="color" data-mode="full" aria-pressed="false"><i class="swatch full"></i> Full colour</button></div><button class="primary full" id="generate">Create the photo <span>♡</span></button><p id="createStatus" role="status" aria-live="polite" style="min-height:22px;margin:12px 0 0;color:#f3c07fa8;font-size:.86rem"></p><button class="textbtn" id="backCrop">Change photo</button></div></section>
-<section class="result" id="result" hidden aria-label="Your finished photo"><canvas id="resultCanvas" width="1200" height="1500"></canvas><div class="result-top">by <b>Vedansh</b> ♡ <button id="close" aria-label="Close">×</button></div><div class="result-message" id="resultMessage">until it became you</div><div class="hint" id="hint">Touch and hold the photo</div><div class="actions"><button class="action save" id="save">Save image <span>↓</span></button><button class="action share" id="share">Share <span>↗</span></button><button class="again" id="again">Make another</button></div></section>
+<section class="result" id="result" hidden aria-label="Your finished photo"><div class="result-visual" id="resultVisual"><canvas id="resultCanvas" width="1200" height="1500"></canvas><canvas id="holdCanvas" width="1200" height="1500" aria-hidden="true"></canvas></div><div class="result-top">by <b>Vedansh</b> ♡ <button id="close" aria-label="Close">×</button></div><div class="result-message" id="resultMessage">until it became you</div><div class="hint" id="hint">Touch and hold the photo</div><div class="actions"><button class="action save" id="save">Save image <span>↓</span></button><button class="action share" id="share">Share <span>↗</span></button><button class="again" id="again">Make another</button></div></section>
 <script>
 (function(){
 const $=id=>document.getElementById(id), phrases=[
@@ -40,11 +45,59 @@ $('usePhoto').onclick=()=>{const iw=img.naturalWidth,ih=img.naturalHeight,ch=Mat
 $('backCrop').onclick=()=>{$('customModal').hidden=true;$('cropModal').hidden=false;requestAnimationFrame(previewCrop)};
 document.querySelectorAll('.color').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;document.querySelectorAll('.color').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',String(x===b))})});
 async function mosaic(ctx,w,h,onProgress=()=>{}){ctx.clearRect(0,0,w,h);const p=document.createElement('canvas');p.width=w;p.height=h;const pc=p.getContext('2d',{willReadFrequently:true});pc.drawImage(source,0,0,w,h);const data=pc.getImageData(0,0,w,h).data,cols=Math.round(w/18),rows=Math.round(h/18),cw=w/cols,ch=h/rows;ctx.fillStyle='#120b09';ctx.fillRect(0,0,w,h);let k=0;for(let y=0;y<rows;y++){for(let x=0;x<cols;x++){const px=Math.floor((x+.5)*cw),py=Math.floor((y+.5)*ch),i=(py*w+px)*4,lum=(.299*data[i]+.587*data[i+1]+.114*data[i+2])/255,word=phrases[k++%phrases.length][1],size=clamp(cw*.53,5.2,14.2)*(.76+lum*.38),alpha=clamp(.2+lum*.9,.22,1);if(mode==='full'){const hue=(k*47+Math.round(lum*90))%360;ctx.fillStyle='hsla('+hue+',76%,'+(48+lum*27)+'%,'+alpha+')'}else ctx.fillStyle='rgba('+Math.round(235+20*lum)+','+Math.round(202+30*lum)+','+Math.round(155+55*lum)+','+alpha+')';ctx.font=(lum>.65?'600 ':'500 ')+size+'px Nunito,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(word,px,py,cw*1.9)}if(y%2===0){onProgress(Math.round((y/rows)*100));await new Promise(requestAnimationFrame)}}ctx.save();ctx.globalCompositeOperation='screen';ctx.globalAlpha=.1;ctx.filter='blur(18px)';ctx.drawImage(p,0,0,w,h);ctx.restore();const v=ctx.createRadialGradient(w/2,h*.47,w*.18,w/2,h*.5,w*.78);v.addColorStop(0,'#0000');v.addColorStop(1,'#120b093d');ctx.fillStyle=v;ctx.fillRect(0,0,w,h);onProgress(100)}
-$('generate').onclick=async()=>{const btn=$('generate'),status=$('createStatus');if(btn.disabled)return;btn.disabled=true;btn.style.opacity='.65';btn.querySelector('span').textContent='…';status.textContent='Preparing your photo · 0%';try{await document.fonts.ready;await mosaic(actx,960,1200,p=>{status.textContent='Preparing preview · '+p+'%'});await mosaic(octx,1200,1500,p=>{status.textContent='Creating your photo · '+p+'%'});$('resultMessage').textContent=$('ending').value.trim()||'until it became you';$('customModal').hidden=true;$('result').hidden=false;document.body.style.overflow='hidden';$('empty').style.opacity=0}catch(err){status.textContent='Could not create the image. Please try another photo.';console.error(err)}finally{btn.disabled=false;btn.style.opacity='1';btn.querySelector('span').textContent='♡'}};
-function hold(on){$('result').classList.toggle('holding',on);if(on){octx.clearRect(0,0,1200,1500);octx.drawImage(source,0,0,1200,1500)}else mosaic(octx,1200,1500).catch(err=>console.error(err))}
-$('resultCanvas').addEventListener('pointerdown',()=>hold(true));['pointerup','pointercancel','pointerleave'].forEach(e=>$('resultCanvas').addEventListener(e,()=>hold(false)));
-$('close').onclick=()=>{$('result').hidden=true;$('customModal').hidden=false;document.body.style.overflow=''};
-$('again').onclick=()=>{if(blobUrl)URL.revokeObjectURL(blobUrl);blobUrl=null;img=null;$('result').hidden=true;$('customModal').hidden=true;document.body.style.overflow='';$('empty').style.opacity=1;$('photo').click()};
+$('generate').onclick=async()=>{const btn=$('generate'),status=$('createStatus');if(btn.disabled)return;btn.disabled=true;btn.style.opacity='.65';btn.querySelector('span').textContent='…';status.textContent='Preparing your photo · 0%';try{await document.fonts.ready;await mosaic(actx,960,1200,p=>{status.textContent='Preparing preview · '+p+'%'});await mosaic(octx,1200,1500,p=>{status.textContent='Creating your photo · '+p+'%'});$('resultMessage').textContent=$('ending').value.trim()||'until it became you';prepareHoldReveal();holdTarget=0;holdValue=0;holdVelocity=0;holdCanvas.style.opacity='0';resultVisual.style.transform='scale(1)';$('customModal').hidden=true;$('result').hidden=false;document.body.style.overflow='hidden';$('empty').style.opacity=0}catch(err){status.textContent='Could not create the image. Please try another photo.';console.error(err)}finally{btn.disabled=false;btn.style.opacity='1';btn.querySelector('span').textContent='♡'}};
+
+const holdCanvas=$('holdCanvas'),holdCtx=holdCanvas.getContext('2d',{alpha:true});
+const resultVisual=$('resultVisual');
+let holdTarget=0,holdValue=0,holdVelocity=0,holdFrame=0,holdPoint={x:50,y:45},holdLast=0;
+function prepareHoldReveal(){
+  const w=1200,h=1500;
+  const photo=document.createElement('canvas');photo.width=w;photo.height=h;
+  const pc=photo.getContext('2d');pc.drawImage(source,0,0,w,h);
+  const mask=document.createElement('canvas');mask.width=w;mask.height=h;
+  const mc=mask.getContext('2d',{willReadFrequently:true});
+  const pixels=octx.getImageData(0,0,w,h),d=pixels.data;
+  for(let i=0;i<d.length;i+=4){
+    const lum=.2126*d[i]+.7152*d[i+1]+.0722*d[i+2];
+    d[i]=255;d[i+1]=255;d[i+2]=255;
+    d[i+3]=Math.max(0,Math.min(255,(lum-24)*2.45));
+  }
+  mc.putImageData(pixels,0,0);
+  holdCtx.clearRect(0,0,w,h);
+  holdCtx.drawImage(photo,0,0);
+  holdCtx.globalCompositeOperation='destination-in';
+  holdCtx.drawImage(mask,0,0);
+  holdCtx.globalCompositeOperation='source-over';
+}
+function animateHold(now){
+  if(!holdLast)holdLast=now;
+  const dt=Math.min(.04,(now-holdLast)/1000);holdLast=now;
+  const stiffness=holdTarget?95:78,damping=holdTarget?18:17;
+  holdVelocity+=(stiffness*(holdTarget-holdValue)-damping*holdVelocity)*dt;
+  holdValue+=holdVelocity*dt;
+  if(Math.abs(holdTarget-holdValue)<.001&&Math.abs(holdVelocity)<.004){holdValue=holdTarget;holdVelocity=0;}
+  const p=Math.max(0,Math.min(1,holdValue));
+  const scale=1+1.65*(p*p*(3-2*p));
+  resultVisual.style.transformOrigin=holdPoint.x+'% '+holdPoint.y+'%';
+  resultVisual.style.transform='scale('+scale.toFixed(4)+')';
+  holdCanvas.style.opacity=String(.94*p);
+  $('result').classList.toggle('holding',p>.015);
+  if(p>.015) $('hint').style.opacity='0'; else $('hint').style.opacity='';
+  if(Math.abs(holdTarget-holdValue)>.001||Math.abs(holdVelocity)>.004){holdFrame=requestAnimationFrame(animateHold);}
+  else{holdFrame=0;holdLast=0;}
+}
+function setHold(on,e){
+  if(on){
+    const rect=resultVisual.getBoundingClientRect();
+    holdPoint={x:Math.max(0,Math.min(100,(e.clientX-rect.left)/rect.width*100)),y:Math.max(0,Math.min(100,(e.clientY-rect.top)/rect.height*100))};
+    holdTarget=1;
+  }else holdTarget=0;
+  if(!holdFrame)holdFrame=requestAnimationFrame(animateHold);
+}
+resultVisual.addEventListener('pointerdown',e=>{if(e.button!==undefined&&e.button!==0)return;e.preventDefault();resultVisual.setPointerCapture?.(e.pointerId);setHold(true,e)});
+resultVisual.addEventListener('pointermove',e=>{if(holdTarget){const rect=resultVisual.getBoundingClientRect();holdPoint={x:Math.max(0,Math.min(100,(e.clientX-rect.left)/rect.width*100)),y:Math.max(0,Math.min(100,(e.clientY-rect.top)/rect.height*100))};}});
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>resultVisual.addEventListener(ev,()=>setHold(false)));
+
 function png(){return new Promise(resolve=>out.toBlob(resolve,'image/png'))}
 $('save').onclick=async()=>{const b=await png();if(!b)return;const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='by-vedansh-i-love-you.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500)};
 $('share').onclick=async()=>{const b=await png();if(!b)return;const f=new File([b],'by-vedansh-i-love-you.png',{type:'image/png'});if(navigator.share&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'A little love from Vedansh',text:'I made this for you ♡'});return}catch(e){if(e.name==='AbortError')return}}$('save').click()};
