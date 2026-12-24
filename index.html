@@ -87,7 +87,7 @@ function startHeroPreview(){
         const inside=heartInside(nx,ny);
         const phrase=phrases[(index++*7)%phrases.length][1];
         const pulse=.65+.35*Math.sin(t*1.4+x*.02+y*.018);
-        const alpha=(inside?.92:.13)*reveal*pulse;
+        const alpha=(inside ? .92 : .13)*reveal*pulse;
         if(alpha<.025)continue;
         ctx.save();ctx.globalAlpha=alpha;
         ctx.font=(inside?'600 ':'500 ')+Math.max(8,w*.012)+'px Georgia,serif';
