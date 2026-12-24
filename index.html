@@ -51,6 +51,7 @@ const $=id=>document.getElementById(id), phrases=[
 const source=document.createElement('canvas');source.width=960;source.height=1200;const sctx=source.getContext('2d',{willReadFrequently:true}),art=$('art'),actx=art.getContext('2d'),out=$('resultCanvas'),octx=out.getContext('2d');let img=null,blobUrl=null,zoom=1,center={x:.5,y:.5},drag=null,mode='warm';
 startHeroPreview();
 function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+let heroStopped=false;
 function heartInside(x,y){
   const yy=(y-.48)*1.55;
   const xx=(x-.5)*2.15;
@@ -63,7 +64,7 @@ function startHeroPreview(){
   const title='I love you, in every language I could find';
   const labels=['Portuguese','Hindi','Urdu','English','Japanese','Spanish'];
   function frame(now){
-    if(!$('result').hidden)return;
+    if(heroStopped||!$('result').hidden)return;
     const t=((now-started)/1000)%19;
     const fade=clamp((t-2.2)/2.8,0,1);
     const bg=ctx.createRadialGradient(w*.5,h*.44,10,w*.5,h*.5,w*.8);
@@ -116,11 +117,12 @@ function previewCrop(){if(!img)return;const r=$('cropBox').getBoundingClientRect
 $('photo').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f||!f.type.startsWith('image/'))return;if(blobUrl)URL.revokeObjectURL(blobUrl);blobUrl=URL.createObjectURL(f);img=new Image();zoom=1;center={x:.5,y:.5};$('zoom').value=1;img.onload=()=>{$('cropImg').src=blobUrl;$('cropModal').hidden=false;requestAnimationFrame(previewCrop)};img.onerror=()=>alert('This photo could not be opened. Try a JPG or PNG.');img.src=blobUrl});
 $('zoom').addEventListener('input',e=>{zoom=+e.target.value;previewCrop()});$('cropBox').addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,cx:center.x,cy:center.y};e.currentTarget.setPointerCapture(e.pointerId)});$('cropBox').addEventListener('pointermove',e=>{if(!drag||!img)return;const r=$('cropBox').getBoundingClientRect(),iw=img.naturalWidth,ih=img.naturalHeight,ch=Math.min(ih,iw/.8)/zoom,cw=ch*.8;center={x:drag.cx-(e.clientX-drag.x)/r.width*cw/iw,y:drag.cy-(e.clientY-drag.y)/r.height*ch/ih};previewCrop()});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>$('cropBox').addEventListener(ev,()=>drag=null));
 $('cancelCrop').onclick=()=>{$('cropModal').hidden=true};
-$('usePhoto').onclick=()=>{const iw=img.naturalWidth,ih=img.naturalHeight,ch=Math.min(ih,iw/.8)/zoom,cw=ch*.8,sx=clamp(center.x*iw-cw/2,0,iw-cw),sy=clamp(center.y*ih-ch/2,0,ih-ch);sctx.clearRect(0,0,960,1200);sctx.fillStyle='#fff';sctx.fillRect(0,0,960,1200);sctx.imageSmoothingQuality='high';sctx.drawImage(img,sx,sy,cw,ch,0,0,960,1200);$('cropModal').hidden=true;$('customModal').hidden=false};
+$('usePhoto').onclick=()=>{const iw=img.naturalWidth,ih=img.naturalHeight,ch=Math.min(ih,iw/.8)/zoom,cw=ch*.8,sx=clamp(center.x*iw-cw/2,0,iw-cw),sy=clamp(center.y*ih-ch/2,0,ih-ch);sctx.clearRect(0,0,960,1200);sctx.fillStyle='#fff';sctx.fillRect(0,0,960,1200);sctx.imageSmoothingQuality='high';sctx.drawImage(img,sx,sy,cw,ch,0,0,960,1200);$('cropModal').hidden=true;$('customModal').hidden=false;heroStopped=true;mosaic(actx,960,1200);requestAnimationFrame(()=>$('customModal').scrollIntoView({behavior:'smooth',block:'start'}))};
 $('backCrop').onclick=()=>{$('customModal').hidden=true;$('cropModal').hidden=false;requestAnimationFrame(previewCrop)};
 $('playAgain').onclick=()=>{$('generate').click()};
 $('chooseAgain').onclick=()=>{$('photo').click()};
-document.querySelectorAll('.color').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;document.querySelectorAll('.color').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',String(x===b))})});
+document.querySelectorAll('.color').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;document.querySelectorAll('.color').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',String(x===b))});if(img)mosaic(actx,960,1200)});
+$('ending').addEventListener('input',()=>{const em=document.querySelector('.caption em');if(em)em.textContent=$('ending').value||'until it became you'});
 async function mosaic(ctx,w,h,onProgress=()=>{}){
   ctx.clearRect(0,0,w,h);
   const sample=document.createElement('canvas');sample.width=w;sample.height=h;
