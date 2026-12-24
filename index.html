@@ -27,7 +27,7 @@
 <body><div class="ambient" aria-hidden="true"><i></i><i></i><i></i></div>
 <div class="page" id="page"><header class="top"><a class="brand" href="./">by <b>Vedansh</b> <i>♡</i></a><small>A little love, in every language</small></header>
 <main class="layout"><section class="stage-wrap"><div class="stage"><canvas id="art" width="960" height="1200"></canvas><div class="empty" id="empty"><div class="ring"></div><div class="ring r2"></div><div class="heart">♡</div><p>your photo, in a thousand little ways</p></div><div class="caption">I love you, in every language I could find<br><em>until it became you</em></div></div></section>
-<section class="panel"><div class="eyebrow">MADE OF LITTLE LOVE NOTES</div><h1>Turn their photo into <span>“I love you”</span></h1><p class="intro">Thousands of them, in 60 languages, until they become the person you love.</p><label class="primary choose" for="photo">Choose a photo <span>↗</span></label><input class="hide" id="photo" type="file" accept="image/*"><p class="privacy"><b>✦</b> Your photo stays on this device. Nothing is uploaded.</p><div class="divider"></div><p class="byline">A tiny gift from <b>Vedansh</b></p></section></main></div>
+<section class="panel"><div class="eyebrow">MADE OF LITTLE LOVE NOTES</div><h1>Turn their photo into <span>“I love you”</span></h1><p class="intro">Thousands of them, in 60 languages, until they become the person you love. Try it with any photo, then save or share it.</p><label class="primary choose" for="photo">Choose a photo <span>↗</span></label><input class="hide" id="photo" type="file" accept="image/*"><p class="privacy"><b>✦</b> Your photo stays on this device. Nothing is uploaded.</p><div class="divider"></div><p class="byline">A tiny gift from <b>Vedansh</b></p></section></main></div>
 <section class="overlay" id="cropModal" hidden role="dialog" aria-modal="true"><div class="modal"><p class="kicker">MAKE IT YOURS</p><h2>Fill the frame with their face</h2><p class="copy">Zoom in, then drag the photo to frame it just right.</p><div class="crop" id="cropBox"><img id="cropImg" alt="Your photo"></div><label class="zoom">Zoom <input id="zoom" type="range" min="1" max="5" step=".05" value="1"></label><button class="primary full" id="usePhoto">Use this photo <span>♡</span></button><button class="textbtn" id="cancelCrop">Cancel</button></div></section>
 <section class="overlay" id="customModal" hidden role="dialog" aria-modal="true"><div class="modal custom"><p class="kicker">ONE LAST LITTLE TOUCH</p><h2>Make it feel like yours</h2><label class="field" for="ending">Words at the end</label><input class="textinput" id="ending" maxlength="40" value="until it became you"><span class="field colorlabel">The feeling</span><div class="colors"><button class="color active" data-mode="warm" aria-pressed="true"><i class="swatch"></i> Warm ivory</button><button class="color" data-mode="full" aria-pressed="false"><i class="swatch full"></i> Full colour</button></div><button class="primary full" id="generate">Create the photo <span>♡</span></button><p id="createStatus" role="status" aria-live="polite" style="min-height:22px;margin:12px 0 0;color:#f3c07fa8;font-size:.86rem"></p><button class="textbtn" id="backCrop">Change photo</button></div></section>
 <section class="result" id="result" hidden aria-label="Your finished photo"><div class="result-visual" id="resultVisual"><canvas id="resultCanvas" width="1200" height="1500"></canvas><canvas id="holdCanvas" width="1200" height="1500" aria-hidden="true"></canvas></div><div class="result-top">by <b>Vedansh</b> ♡ <button id="close" aria-label="Close">×</button></div><div class="result-message" id="resultMessage">until it became you</div><div class="hint" id="hint">Touch and hold the photo</div><div class="actions"><button class="action save" id="save">Save image <span>↓</span></button><button class="action share" id="share">Share <span>↗</span></button><button class="again" id="again">Make another</button></div></section>
@@ -36,7 +36,69 @@
 const $=id=>document.getElementById(id), phrases=[
 ['English','I love you'],['Hindi','मुझे तुमसे प्यार है'],['Bengali','আমি তোমাকে ভালোবাসি'],['Tamil','நான் உன்னைக் காதலிக்கிறேன்'],['Telugu','నేను నిన్ను ప్రేమిస్తున్నాను'],['Marathi','माझं तुझ्यावर प्रेम आहे'],['Gujarati','હું તને પ્રેમ કરું છું'],['Kannada','ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ'],['Malayalam','ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു'],['Punjabi','ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ'],['Odia','ମୁଁ ତୁମକୁ ଭଲ ପାଏ'],['Urdu','مجھے تم سے محبت ہے'],['Assamese','মই তোমাক ভাল পাওঁ'],['Nepali','म तिमीलाई माया गर्छु'],['Sinhala','මම ඔයාට ආදරෙයි'],['Spanish','Te amo'],['French','Je t’aime'],['Italian','Ti amo'],['Portuguese','Eu te amo'],['German','Ich liebe dich'],['Dutch','Ik hou van jou'],['Swedish','Jag älskar dig'],['Danish','Jeg elsker dig'],['Norwegian','Jeg elsker deg'],['Finnish','Rakastan sinua'],['Icelandic','Ég elska þig'],['Polish','Kocham cię'],['Czech','Miluji tě'],['Slovak','Ľúbim ťa'],['Hungarian','Szeretlek'],['Romanian','Te iubesc'],['Turkish','Seni seviyorum'],['Greek','Σ’ αγαπώ'],['Russian','Я тебя люблю'],['Ukrainian','Я тебе кохаю'],['Croatian','Volim te'],['Estonian','Ma armastan sind'],['Latvian','Es tevi mīlu'],['Lithuanian','Aš tave myliu'],['Albanian','Të dua'],['Irish','Is breá liom thú'],['Welsh','Rwy’n dy garu di'],['Catalan','T’estimo'],['Basque','Maite zaitut'],['Arabic','أحبك'],['Persian','دوستت دارم'],['Kurdish','Ez ji te hez dikim'],['Georgian','მიყვარხარ'],['Armenian','Ես քեզ սիրում եմ'],['Japanese','愛してる'],['Korean','사랑해'],['Chinese','我爱你'],['Thai','ฉันรักคุณ'],['Vietnamese','Anh yêu em'],['Indonesian','Aku cinta kamu'],['Malay','Saya sayang awak'],['Filipino','Mahal kita'],['Swahili','Nakupenda'],['Hebrew','אני אוהב אותך'],['Yoruba','Mo nífẹ̀ẹ́ rẹ'],['Zulu','Ngiyakuthanda']];
 const source=document.createElement('canvas');source.width=960;source.height=1200;const sctx=source.getContext('2d',{willReadFrequently:true}),art=$('art'),actx=art.getContext('2d'),out=$('resultCanvas'),octx=out.getContext('2d');let img=null,blobUrl=null,zoom=1,center={x:.5,y:.5},drag=null,mode='warm';
+startHeroPreview();
 function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+function heartInside(x,y){
+  const yy=(y-.48)*1.55;
+  const xx=(x-.5)*2.15;
+  const q=xx*xx+yy*yy-1;
+  return q*q*q-xx*xx*yy*yy*yy<=0;
+}
+function startHeroPreview(){
+  const c=art,ctx=actx,w=c.width,h=c.height;
+  const started=performance.now();
+  const title='I love you, in every language I could find';
+  const labels=['Portuguese','Hindi','Urdu','English','Japanese','Spanish'];
+  function frame(now){
+    if(!$('result').hidden)return;
+    const t=((now-started)/1000)%19;
+    const fade=clamp((t-2.2)/2.8,0,1);
+    const bg=ctx.createRadialGradient(w*.5,h*.44,10,w*.5,h*.5,w*.8);
+    bg.addColorStop(0,'#2c1b13');bg.addColorStop(.65,'#1b100c');bg.addColorStop(1,'#120b09');
+    ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+    const typed=Math.min(title.length,Math.max(0,Math.floor((t%19)*5.1)));
+    ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.font='italic '+Math.round(w*.045)+'px Georgia,serif';
+    ctx.fillStyle='rgba(255,236,214,'+(1-fade*.35)+')';
+    ctx.shadowColor='#f3c07f';ctx.shadowBlur=10;
+    ctx.fillText(title.slice(0,typed),w/2,h*.17,w*.86);
+    if(typed<title.length&&t<7){ctx.fillRect(w/2+Math.min(w*.4,ctx.measureText(title.slice(0,typed)).width/2)+4,h*.17-17,2,34)}
+    ctx.restore();
+    const reveal=clamp((t-3.2)/5.5,0,1);
+    const line=Math.max(12,Math.round(w*.018));
+    let index=Math.floor(t*44);
+    for(let y=h*.25;y<h*.86;y+=line){
+      for(let x=8;x<w-8;x+=Math.max(45,w*.073)){
+        const nx=x/w,ny=y/h;
+        const inside=heartInside(nx,ny);
+        const phrase=phrases[(index++*7)%phrases.length][1];
+        const pulse=.65+.35*Math.sin(t*1.4+x*.02+y*.018);
+        const alpha=(inside?.92:.13)*reveal*pulse;
+        if(alpha<.025)continue;
+        ctx.save();ctx.globalAlpha=alpha;
+        ctx.font=(inside?'600 ':'500 ')+Math.max(8,w*.012)+'px Georgia,serif';
+        ctx.fillStyle=inside?'#f4d2a5':'#b98a5d';
+        ctx.fillText(phrase,x,y,Math.max(30,w*.09));
+        ctx.restore();
+      }
+    }
+    if(reveal>.45){
+      const label=labels[Math.floor(t/2.6)%labels.length];
+      const bx=w*(.24+.52*(.5+.5*Math.sin(t*.48))),by=h*(.4+.22*Math.sin(t*.37));
+      ctx.save();ctx.font='600 '+Math.round(w*.021)+'px Nunito,sans-serif';
+      const bw=ctx.measureText(label).width+30;
+      ctx.fillStyle='rgba(25,15,11,.88)';ctx.strokeStyle='rgba(243,192,127,.8)';ctx.lineWidth=2;
+      ctx.beginPath();ctx.roundRect(bx-bw/2,by-18,bw,36,18);ctx.fill();ctx.stroke();
+      ctx.fillStyle='#ffecd6';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,bx,by);ctx.restore();
+    }
+    if(t>13.8){ctx.save();ctx.globalAlpha=clamp((t-13.8)/1.8,0,.72);ctx.fillStyle='#120b09';ctx.fillRect(0,0,w,h);ctx.restore()}
+    requestAnimationFrame(frame);
+  }
+  $('empty').style.display='none';
+  const caption=document.querySelector('.caption');if(caption)caption.style.opacity='.72';
+  requestAnimationFrame(frame);
+}
+
 function previewCrop(){if(!img)return;const r=$('cropBox').getBoundingClientRect(),iw=img.naturalWidth,ih=img.naturalHeight,ch=Math.min(ih,iw/.8)/zoom,cw=ch*.8;center.x=clamp(center.x,cw/iw/2,1-cw/iw/2);center.y=clamp(center.y,ch/ih/2,1-ch/ih/2);const sc=r.height/ch,el=$('cropImg');el.style.width=iw*sc+'px';el.style.height=ih*sc+'px';el.style.left=r.width/2-center.x*iw*sc+'px';el.style.top=r.height/2-center.y*ih*sc+'px'}
 $('photo').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f||!f.type.startsWith('image/'))return;if(blobUrl)URL.revokeObjectURL(blobUrl);blobUrl=URL.createObjectURL(f);img=new Image();zoom=1;center={x:.5,y:.5};$('zoom').value=1;img.onload=()=>{$('cropImg').src=blobUrl;$('cropModal').hidden=false;requestAnimationFrame(previewCrop)};img.onerror=()=>alert('This photo could not be opened. Try a JPG or PNG.');img.src=blobUrl});
 $('zoom').addEventListener('input',e=>{zoom=+e.target.value;previewCrop()});$('cropBox').addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,cx:center.x,cy:center.y};e.currentTarget.setPointerCapture(e.pointerId)});$('cropBox').addEventListener('pointermove',e=>{if(!drag||!img)return;const r=$('cropBox').getBoundingClientRect(),iw=img.naturalWidth,ih=img.naturalHeight,ch=Math.min(ih,iw/.8)/zoom,cw=ch*.8;center={x:drag.cx-(e.clientX-drag.x)/r.width*cw/iw,y:drag.cy-(e.clientY-drag.y)/r.height*ch/ih};previewCrop()});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>$('cropBox').addEventListener(ev,()=>drag=null));
@@ -44,7 +106,56 @@ $('cancelCrop').onclick=()=>{$('cropModal').hidden=true};
 $('usePhoto').onclick=()=>{const iw=img.naturalWidth,ih=img.naturalHeight,ch=Math.min(ih,iw/.8)/zoom,cw=ch*.8,sx=clamp(center.x*iw-cw/2,0,iw-cw),sy=clamp(center.y*ih-ch/2,0,ih-ch);sctx.clearRect(0,0,960,1200);sctx.fillStyle='#fff';sctx.fillRect(0,0,960,1200);sctx.imageSmoothingQuality='high';sctx.drawImage(img,sx,sy,cw,ch,0,0,960,1200);$('cropModal').hidden=true;$('customModal').hidden=false};
 $('backCrop').onclick=()=>{$('customModal').hidden=true;$('cropModal').hidden=false;requestAnimationFrame(previewCrop)};
 document.querySelectorAll('.color').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;document.querySelectorAll('.color').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',String(x===b))})});
-async function mosaic(ctx,w,h,onProgress=()=>{}){ctx.clearRect(0,0,w,h);const p=document.createElement('canvas');p.width=w;p.height=h;const pc=p.getContext('2d',{willReadFrequently:true});pc.drawImage(source,0,0,w,h);const data=pc.getImageData(0,0,w,h).data,cols=Math.round(w/18),rows=Math.round(h/18),cw=w/cols,ch=h/rows;ctx.fillStyle='#120b09';ctx.fillRect(0,0,w,h);let k=0;for(let y=0;y<rows;y++){for(let x=0;x<cols;x++){const px=Math.floor((x+.5)*cw),py=Math.floor((y+.5)*ch),i=(py*w+px)*4,lum=(.299*data[i]+.587*data[i+1]+.114*data[i+2])/255,word=phrases[k++%phrases.length][1],size=clamp(cw*.53,5.2,14.2)*(.76+lum*.38),alpha=clamp(.2+lum*.9,.22,1);if(mode==='full'){const hue=(k*47+Math.round(lum*90))%360;ctx.fillStyle='hsla('+hue+',76%,'+(48+lum*27)+'%,'+alpha+')'}else ctx.fillStyle='rgba('+Math.round(235+20*lum)+','+Math.round(202+30*lum)+','+Math.round(155+55*lum)+','+alpha+')';ctx.font=(lum>.65?'600 ':'500 ')+size+'px Nunito,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(word,px,py,cw*1.9)}if(y%2===0){onProgress(Math.round((y/rows)*100));await new Promise(requestAnimationFrame)}}ctx.save();ctx.globalCompositeOperation='screen';ctx.globalAlpha=.1;ctx.filter='blur(18px)';ctx.drawImage(p,0,0,w,h);ctx.restore();const v=ctx.createRadialGradient(w/2,h*.47,w*.18,w/2,h*.5,w*.78);v.addColorStop(0,'#0000');v.addColorStop(1,'#120b093d');ctx.fillStyle=v;ctx.fillRect(0,0,w,h);onProgress(100)}
+async function mosaic(ctx,w,h,onProgress=()=>{}){
+  ctx.clearRect(0,0,w,h);
+  const sample=document.createElement('canvas');sample.width=w;sample.height=h;
+  const sc=sample.getContext('2d',{willReadFrequently:true});
+  sc.drawImage(source,0,0,w,h);
+  const pixels=sc.getImageData(0,0,w,h).data;
+  ctx.fillStyle='#120b09';ctx.fillRect(0,0,w,h);
+  ctx.textAlign='left';ctx.textBaseline='middle';
+  const lineHeight=Math.max(8.2,h/158), top=lineHeight*.55;
+  let wordIndex=0;
+  for(let y=top;y<h+lineHeight;y+=lineHeight){
+    let x=-8;
+    while(x<w+30){
+      const sx=clamp(Math.floor(x/w*w),0,w-1),sy=clamp(Math.floor(y/h*h),0,h-1);
+      const i=(sy*w+sx)*4;
+      const r=pixels[i],g=pixels[i+1],b=pixels[i+2];
+      const lum=(.2126*r+.7152*g+.0722*b)/255;
+      const phrase=phrases[(wordIndex*7+Math.floor(y/lineHeight)*13)%phrases.length][1];
+      const size=clamp(lineHeight*(.72+lum*.24),6.1,11.4);
+      ctx.font=(lum>.58?'600 ':'500 ')+size+'px Georgia,serif';
+      const measured=ctx.measureText(phrase).width;
+      const maxWidth=Math.max(18,Math.min(measured+2,92));
+      const alpha=clamp(.10+lum*.88,.12,.98);
+      if(mode==='full'){
+        const sat=clamp(28+lum*55,28,82);
+        ctx.fillStyle='rgba('+r+','+g+','+b+','+alpha+')';
+        ctx.shadowColor='rgba('+r+','+g+','+b+',.12)';
+      }else{
+        const rr=Math.round(68+lum*184),gg=Math.round(43+lum*168),bb=Math.round(28+lum*145);
+        ctx.fillStyle='rgba('+rr+','+gg+','+bb+','+alpha+')';
+        ctx.shadowColor='rgba(243,192,127,.08)';
+      }
+      ctx.shadowBlur=.35;
+      ctx.fillText(phrase,x,y,maxWidth);
+      x+=Math.max(17,Math.min(measured+3,96));
+      wordIndex++;
+    }
+    if(Math.round(y/lineHeight)%3===0){
+      onProgress(Math.min(99,Math.round(y/h*100)));
+      await new Promise(requestAnimationFrame);
+    }
+  }
+  ctx.shadowBlur=0;
+  const vignette=ctx.createRadialGradient(w/2,h*.48,w*.18,w/2,h*.5,w*.79);
+  vignette.addColorStop(0,'rgba(0,0,0,0)');
+  vignette.addColorStop(.72,'rgba(18,11,9,.08)');
+  vignette.addColorStop(1,'rgba(18,11,9,.56)');
+  ctx.fillStyle=vignette;ctx.fillRect(0,0,w,h);
+  onProgress(100);
+}
 $('generate').onclick=async()=>{const btn=$('generate'),status=$('createStatus');if(btn.disabled)return;btn.disabled=true;btn.style.opacity='.65';btn.querySelector('span').textContent='…';status.textContent='Preparing your photo · 0%';try{await document.fonts.ready;await mosaic(actx,960,1200,p=>{status.textContent='Preparing preview · '+p+'%'});await mosaic(octx,1200,1500,p=>{status.textContent='Creating your photo · '+p+'%'});$('resultMessage').textContent=$('ending').value.trim()||'until it became you';prepareHoldReveal();holdTarget=0;holdValue=0;holdVelocity=0;holdCanvas.style.opacity='0';resultVisual.style.transform='scale(1)';$('customModal').hidden=true;$('result').hidden=false;document.body.style.overflow='hidden';$('empty').style.opacity=0}catch(err){status.textContent='Could not create the image. Please try another photo.';console.error(err)}finally{btn.disabled=false;btn.style.opacity='1';btn.querySelector('span').textContent='♡'}};
 
 const holdCanvas=$('holdCanvas'),holdCtx=holdCanvas.getContext('2d',{alpha:true});
