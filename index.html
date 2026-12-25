@@ -231,4 +231,5 @@ $('save').onclick=async()=>{const b=await png();if(!b)return;const u=URL.createO
 $('share').onclick=async()=>{const b=await png();if(!b)return;const f=new File([b],'by-vedansh-i-love-you.png',{type:'image/png'});if(navigator.share&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'A little love from Vedansh',text:'I made this for you ♡'});return}catch(e){if(e.name==='AbortError')return}}$('save').click()};
 window.addEventListener('resize',()=>{if(!$('cropModal').hidden)previewCrop()});
 })();
-</script></body></html>
+</script><script src="./snow.js" defer></script>
+</body></html>
